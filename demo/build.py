@@ -6,6 +6,7 @@ would send. The website then replays that in the app's own page.
 """
 
 import asyncio
+import hashlib
 import json
 import shutil
 import sys
@@ -64,6 +65,19 @@ async def replay(pieces, example):
         return [event async for event in parse.make_table(pieces, example["description"], example["columns"])]
 
 
+def name_by_content(folder):
+    """Rename a folder after what's in it, and return its new name.
+
+    Browsers keep files for a while. A new name for every version stops them from
+    showing a new page with the styles and scripts of an old one.
+    """
+    digest = hashlib.sha256()
+    for file in sorted(folder.rglob("*")):
+        if file.is_file():
+            digest.update(file.relative_to(folder).as_posix().encode() + b"\0" + file.read_bytes())
+    return folder.rename(folder.with_name(f"{folder.name}-{digest.hexdigest()[:10]}")).name
+
+
 def build():
     shutil.rmtree(SITE, ignore_errors=True)
     shutil.copytree(ROOT / "static", SITE / "static", ignore=shutil.ignore_patterns("index.html"))
@@ -94,7 +108,7 @@ def build():
         if html.count(before) != 1:
             raise SystemExit(f"static/index.html has changed, so the demo needs an update. Not found: {before}")
         html = html.replace(before, after)
-    (SITE / "index.html").write_text(html)
+    (SITE / "index.html").write_text(html.replace('"static/', f'"{name_by_content(SITE / "static")}/'))
     print(f"Built {SITE} with {len(samples)} sample pages")
 
 

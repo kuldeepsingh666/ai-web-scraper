@@ -1,5 +1,5 @@
 // Answers the app's requests from prepared samples, because GitHub Pages can't run Chrome or a model.
-const samples = await (await fetch('static/samples.json')).json();
+const samples = await (await fetch(new URL('samples.json', import.meta.url))).json();
 for (const [index, sample] of samples.entries()) {
   sample.id = String(index);
   sample.url = new URL(sample.url, location.href).href;

@@ -36,6 +36,18 @@ def wait_for(driver, script):
     raise AssertionError(f"This never happened: {script}")
 
 
+def test_every_version_has_its_own_files(tmp_path):
+    from build import name_by_content
+
+    names = []
+    for color in ("yellow", "green", "yellow"):
+        folder = tmp_path / str(len(names)) / "static"
+        folder.mkdir(parents=True)
+        (folder / "style.css").write_text(f"body {{ color: {color} }}")
+        names.append(name_by_content(folder))
+    assert names[0] == names[2] != names[1]
+
+
 @needs_chrome
 def test_both_samples_become_tables(address):
     driver = start_chrome()

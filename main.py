@@ -23,6 +23,7 @@ KEEP_PAGES = 20
 HEADERS = {
     "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-cache",  # after an update, the browser asks for the new files
 }
 
 

@@ -68,6 +68,12 @@ def test_other_websites_cant_use_the_app(client):
     assert client.get("/", headers={"host": "evil.example"}).status_code == 400
 
 
+def test_an_update_shows_right_away(client):
+    for path in ("/", "/static/style.css", "/static/app.js"):
+        answer = client.get(path)
+        assert (answer.status_code, answer.headers["cache-control"]) == (200, "no-cache")
+
+
 def test_lists_models_or_says_whats_wrong(client, ollama, monkeypatch):
     assert client.get("/api/models").json() == {"models": ["llama3.2"], "problem": None}
     monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:9")
