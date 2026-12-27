@@ -1,6 +1,8 @@
 # ai-web-scraper
 
-Turn a web page into a table. Open a page, describe what you want in plain words, and a model on your own computer picks it out. You can download the table as a CSV file.
+Turn a web page into a table. **[Try the demo](https://kuldeepsingh666.github.io/ai-web-scraper/)** in your browser, with nothing to install.
+
+Open a page, describe what you want in plain words, and a model on your own computer picks it out. You can download the table as a CSV file.
 
 Each value is looked up on the page, so you can see where it came from. Choose a row and its values are marked in the page's text. Values that aren't there word for word are underlined, because the model may have got them wrong.
 
@@ -33,6 +35,7 @@ Then open http://localhost:8000. If you have other Ollama models, you can choose
 | `parse.py` | The prompts, the calls to the model, and the check of each value |
 | `static/` | The page you see, in plain HTML, CSS and JavaScript |
 | `tests/` | Tests with a stand-in for the model, so they need neither Ollama nor the internet |
+| `demo/` | The demo website: two made-up pages with prepared answers, since GitHub Pages can't run Chrome or a model |
 
 To run the tests:
 
@@ -40,6 +43,8 @@ To run the tests:
 pip install -r requirements-dev.txt
 pytest
 ```
+
+Every change on `main` is tested on GitHub, and the demo website is then built with `python demo/build.py` and published.
 
 ## Limits
 

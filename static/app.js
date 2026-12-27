@@ -74,10 +74,10 @@ async function loadModels() {
 
 /* The page */
 
-async function openPage(url, description = '') {
+export async function openPage(url, description = '') {
   stop();
-  const button = $('open').querySelector('button');
-  button.disabled = $('example').disabled = true;
+  const busy = (state) => { for (const button of $('open').querySelectorAll('button')) button.disabled = state; };
+  busy(true);
   say('open-status', 'Opening the page in Chrome. This takes a few seconds.');
   try {
     const response = await request('api/pages', { method: 'POST', body: JSON.stringify({ url }) });
@@ -87,7 +87,7 @@ async function openPage(url, description = '') {
   } catch (error) {
     say('open-status', error.message, true);
   } finally {
-    button.disabled = $('example').disabled = false;
+    busy(false);
   }
 }
 
@@ -292,7 +292,7 @@ function download() {
   const rows = [table.columns, ...table.rows.map((row) => row.cells.map((cell) => cell.value))];
   const link = element('a');
   link.href = URL.createObjectURL(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }));
-  link.download = `${new URL(page.url).hostname}.csv`;
+  link.download = `${page.title.replace(/[\\/:*?"<>|\s]+/g, ' ').trim().slice(0, 80) || 'table'}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
@@ -303,7 +303,7 @@ $('open').addEventListener('submit', (event) => {
   event.preventDefault();
   openPage($('url').value.trim());
 });
-$('example').addEventListener('click', () => {
+$('example')?.addEventListener('click', () => {
   $('url').value = EXAMPLE.url;
   openPage(EXAMPLE.url, EXAMPLE.description);
 });

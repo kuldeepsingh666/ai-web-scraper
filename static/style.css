@@ -114,6 +114,12 @@ button.number:focus-visible { outline-offset: -3px; box-shadow: none; outline-co
 ::highlight(found) { background-color: #ffd84a; color: #161d5c; }
 ::highlight(chosen) { background-color: light-dark(#1d2b9e, #ffffff); color: light-dark(#ffffff, #161d5c); }
 
+/* The demo website */
+[readonly] { background: var(--side); border-color: var(--line); resize: none; }
+.note { margin-top: 8px; color: var(--quiet); }
+.links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 18px; font-weight: 500; }
+.links a { padding-block: 10px; }
+
 @media (min-width: 900px) {
   [data-step="page"] main { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   #desk { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 0; }

@@ -1,0 +1,36 @@
+[
+  {
+    "page": "furniture.html",
+    "description": "the name, price and delivery time",
+    "columns": ["Name", "Price", "Delivery"],
+    "rows": [
+      ["Oak desk", "₹18,499", "5 days"],
+      ["Walnut desk", "₹22,750", "2 days"],
+      ["Folding desk", "₹7,540", "3 days"],
+      ["Cane chair", "₹5,250", "4 days"],
+      ["Teak stool", "₹2,990", "2 days"],
+      ["Pine shelf", "₹3,675", "6 days"],
+      ["Corner shelf", "₹2,180", ""],
+      ["Reading lamp", "₹1,890", "2 days"],
+      ["Floor lamp", "₹4,320", "5 days"],
+      ["Café table", "₹9,999", "7 days"],
+      ["Linen screen", "₹6,840", ""],
+      ["Storage bench", "₹8,125", "4 days"]
+    ]
+  },
+  {
+    "page": "workshops.html",
+    "description": "each workshop, when it is and what it costs",
+    "columns": ["Workshop", "When", "Fee"],
+    "rows": [
+      ["Pottery for beginners", "Saturdays, 10:00 to 12:30", "₹900"],
+      ["Bookbinding", "Sundays, 11:00 to 13:00", "₹650"],
+      ["Block printing", "Saturdays, 14:00 to 16:30", "₹800"],
+      ["Sourdough", "Sundays, 9:00 to 12:00", "₹1,100"],
+      ["Bicycle repair", "Saturdays, 9:30 to 11:00", "Free"],
+      ["Watercolour", "Sundays, 16:00 to 17:30", "₹700"],
+      ["Home composting", "Saturdays, 17:00 to 18:00", "Free"],
+      ["Film photography", "Sundays, 10:00 to 14:00", "₹1,450"]
+    ]
+  }
+]
