@@ -119,12 +119,22 @@ function showPage(description) {
   $('description').focus({ preventScroll: true });
 }
 
+// Safari doesn't draw marks that were added while the page was hidden, so add them again.
+function redraw() {
+  for (const marker of [...found, ...chosen]) {
+    const ranges = [...marker];
+    marker.clear();
+    for (const range of ranges) marker.add(range);
+  }
+}
+
 // Small screens show either the table or the page.
 function show(view) {
   document.body.dataset.view = view;
   $('show-table').setAttribute('aria-pressed', view === 'table');
   $('show-page').setAttribute('aria-pressed', view === 'page');
   if (view === 'table') $('table').querySelector('.picked')?.scrollIntoView({ block: 'center' });
+  if (view === 'page') redraw();
 }
 
 function rangeOf(piece, [start, end]) {
