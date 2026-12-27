@@ -1,40 +1,50 @@
 # ai-web-scraper
 
-Give it a web page and describe what you want in plain words. A Llama 3.2 model running on your own computer reads the page and puts it in a table, which you can download as a CSV file.
+Turn a web page into a table. Open a page, describe what you want in plain words, and a model on your own computer picks it out. You can download the table as a CSV file.
 
-For example, open a product page and ask for "the name, price and delivery time".
+Each value is looked up on the page, so you can see where it came from. Choose a row and its values are marked in the page's text. Values that aren't there word for word are underlined, because the model may have got them wrong.
 
 ## Run it
 
-You need Python, Google Chrome and [Ollama](https://ollama.com) 0.5 or later.
+You need Python 3.10 or later, Google Chrome and [Ollama](https://ollama.com) 0.5 or later.
 
 ```bash
 git clone https://github.com/kuldeepsingh666/ai-web-scraper
 cd ai-web-scraper
 pip install -r requirements.txt
 ollama pull llama3.2
-streamlit run main.py
+python main.py
 ```
 
-Enter the address of a page and choose **Scrape Website**. Then describe what you want and choose **Parse Content**. **Download as CSV** saves the table.
+Then open http://localhost:8000. If you have other Ollama models, you can choose one next to **Make table**.
 
 ## How it works
 
-1. **Load the page.** Selenium opens it in Chrome without a window, so the page's JavaScript runs first.
-2. **Clean it.** Beautiful Soup removes scripts, styles and tags, and keeps the text.
-3. **Split it.** Long pages are cut into pieces of 6,000 characters, so each one fits the model.
-4. **Choose the columns.** Llama 3.2 turns your description into column names.
-5. **Fill the table.** LangChain sends each piece to the model, which must answer in those columns. The rows from every piece go into one table.
+1. **Load the page.** Selenium opens it in Chrome without a window, waits until the text stops changing, and takes the text that a visitor would see.
+2. **Split it.** Long pages are cut into parts of up to 6,000 characters, at a gap or a line end, so no value is cut in half.
+3. **Choose the columns.** The model turns your description into column names. You can also type your own.
+4. **Fill the table.** LangChain sends each part to the model, which must answer in those columns. Rows appear while the model is still writing.
+5. **Check each value.** Every value is searched for in the part it came from, ignoring spaces and capitals. If the model gets stuck repeating a row, the repeats are dropped.
 
 | File | What it does |
 | :--- | :--- |
-| `main.py` | The Streamlit page |
-| `scrape.py` | Loads, cleans and splits the web page |
-| `parse.py` | The prompts, and the calls to the model |
-| `config.py` | Chrome's settings |
+| `main.py` | The FastAPI app |
+| `scrape.py` | Loads and splits the web page |
+| `parse.py` | The prompts, the calls to the model, and the check of each value |
+| `static/` | The page you see, in plain HTML, CSS and JavaScript |
+| `tests/` | Tests with a stand-in for the model, so they need neither Ollama nor the internet |
+
+To run the tests:
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
 ## Limits
 
-- A fact that falls across two pieces can be missed.
-- It's a small model, so check important answers against the page. To try another one, change its name in `parse.py`.
-- It doesn't log in to websites. Check a site's terms before you scrape it.
+- A marked value is on the page, but the model can still put it in the wrong row or column. Check important answers.
+- An item that falls across two parts of a long page can be missed.
+- It reads text only, so not links, images or sections that are closed when the page opens.
+- It doesn't log in to websites, and some sites block automated browsers. Check a site's terms before you scrape it.
+- It's made to run on your own computer, not as a public website.

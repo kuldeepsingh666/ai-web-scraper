@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Turn a web page into a table with a model on your own computer.">
+<title>AI Web Scraper</title>
+<link rel="icon" href="static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+<script type="module" src="static/app.js"></script>
+</head>
+<body data-step="start">
+<main>
+<div id="top">
+  <p class="brand"><img src="static/icon.svg" alt="" width="30" height="30"> AI Web Scraper</p>
+  <div class="intro">
+    <h1>Turn a web page into a table</h1>
+    <p class="lead">Describe what you want from the page. A model on your own computer picks it out and shows you where it found each value.</p>
+  </div>
+  <form id="open">
+    <label for="url">Web address</label>
+    <div class="field">
+      <input id="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="2000" placeholder="https://" required>
+      <button>Open page</button>
+    </div>
+    <p id="open-status" role="status"></p>
+    <p class="intro"><button id="example" type="button" class="link">Try it on a practice shop</button></p>
+  </form>
+  <div class="sample intro" role="img" aria-label="Example: the name, price and delivery time of two desks are marked in a page's text, and appear as two rows in a table.">
+    <div class="paper">
+      <p><mark>Oak desk</mark></p>
+      <p>Solid oak, with room for two.</p>
+      <p><mark>₹18,499</mark></p>
+      <p>Arrives in <mark>5 days</mark></p>
+      <p><mark>Walnut desk</mark></p>
+      <p>Slim, with one drawer.</p>
+      <p><mark>₹22,750</mark></p>
+      <p>Arrives in <mark>2 days</mark></p>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Price</th><th>Delivery</th></tr></thead>
+      <tbody>
+        <tr><td>Oak desk</td><td>₹18,499</td><td>5 days</td></tr>
+        <tr><td>Walnut desk</td><td>₹22,750</td><td>2 days</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="desk" hidden>
+  <section id="work" aria-label="Your table">
+    <form id="ask">
+      <div>
+        <label for="description">What do you want from this page?</label>
+        <textarea id="description" rows="2" maxlength="1000" placeholder="For example: the name, price and delivery time" required></textarea>
+      </div>
+      <div>
+        <label for="columns">Columns <span>(optional, separated by commas)</span></label>
+        <input id="columns" type="text" maxlength="1000" placeholder="Leave this empty and the model chooses">
+      </div>
+      <p id="problem" class="error" hidden><span></span> <button id="check" type="button" class="link">Check again</button></p>
+      <div class="actions">
+        <button id="go">Make table</button>
+        <div class="model">
+          <label for="model">Model</label>
+          <select id="model"></select>
+        </div>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <div id="result" hidden>
+      <div class="bar">
+        <h2 id="count"></h2>
+        <button id="download" type="button" class="plain">Download CSV</button>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="count">
+        <table id="table"><thead></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="page" aria-labelledby="page-title">
+    <div class="about">
+      <h1 id="page-title"></h1>
+      <p><a id="page-link" target="_blank" rel="noreferrer"></a></p>
+      <p id="page-size"></p>
+      <button id="back" type="button" class="link" hidden>Back to the table</button>
+    </div>
+    <div id="text" tabindex="0" role="region" aria-label="The page's text"></div>
+  </section>
+</div>
+</main>
+<noscript><p>This app needs JavaScript.</p></noscript>
+</body>
+</html>

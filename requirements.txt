@@ -1,9 +1,6 @@
-streamlit>=1.43
-langchain 
-langchain_ollama
-langchain-core
-ollama
-selenium
-beautifulsoup4
-lxml
-webdriver-manager
+fastapi>=0.115
+uvicorn>=0.30
+langchain-core>=0.3
+langchain-ollama>=0.3
+ollama>=0.4.7
+selenium>=4.11
