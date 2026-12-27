@@ -22,15 +22,22 @@ let reading = null; // stops the model
 let columnsAreOurs = true; // the model chose what's in the columns box
 let follow = true; // the page's text moves along with the model
 
-// Values are marked in the page's text without changing it. Older browsers only scroll to them.
-const canMark = 'highlights' in CSS;
-const marks = canMark ? new Highlight() : new Set();
-const chosen = canMark ? new Highlight() : new Set();
-if (canMark) {
-  chosen.priority = 1;
-  CSS.highlights.set('found', marks);
-  CSS.highlights.set('chosen', chosen);
+// Values are marked in the page's text without changing it, in their column's color.
+// Browsers without this feature only scroll to them.
+const COLORS = 6;
+const colorOf = (column) => column % COLORS;
+function markers(name, priority) {
+  return Array.from({ length: COLORS }, (_, color) => {
+    if (!('highlights' in CSS)) return new Set();
+    const marker = new Highlight();
+    marker.priority = priority;
+    CSS.highlights.set(`${name}-${color}`, marker);
+    return marker;
+  });
 }
+const found = markers('found', 0);
+const chosen = markers('chosen', 1);
+const wipe = (markerList) => { for (const marker of markerList) marker.clear(); };
 
 function say(id, message, isError = false) {
   $(id).textContent = message;
@@ -69,7 +76,7 @@ async function loadModels() {
   if (answer.models.includes(before)) $('model').value = before;
   $('problem').hidden = !answer.problem;
   $('problem').firstElementChild.textContent = answer.problem ?? '';
-  document.querySelector('.model').hidden = !answer.models.length;
+  for (const part of document.querySelectorAll('.model')) part.hidden = !answer.models.length;
 }
 
 /* The page */
@@ -106,10 +113,18 @@ function showPage(description) {
   $('description').value = description;
   $('columns').value = '';
   columnsAreOurs = true;
-  document.body.dataset.step = 'page';
-  $('desk').hidden = false;
-  window.scrollTo(0, 0);
+  $('start').hidden = true;
+  $('ask').hidden = false;
+  show('table');
   $('description').focus({ preventScroll: true });
+}
+
+// Small screens show either the table or the page.
+function show(view) {
+  document.body.dataset.view = view;
+  $('show-table').setAttribute('aria-pressed', view === 'table');
+  $('show-page').setAttribute('aria-pressed', view === 'page');
+  if (view === 'table') $('table').querySelector('.picked')?.scrollIntoView({ block: 'center' });
 }
 
 function rangeOf(piece, [start, end]) {
@@ -131,32 +146,32 @@ function scrollTo(range) {
 
 function clearTable() {
   table = null;
-  marks.clear();
-  chosen.clear();
-  $('back').hidden = true;
-  $('result').hidden = true;
+  wipe(found);
+  wipe(chosen);
+  $('table').hidden = $('download').hidden = true;
+  $('count').textContent = '';
   $('table').tHead.replaceChildren();
   $('table').tBodies[0].replaceChildren();
 }
 
 function startTable(columns) {
   table = { columns, rows: [], skipped: [] };
-  const row = element('tr');
-  const first = element('td');
-  row.append(first, ...columns.map((name) => {
-    const heading = element('th', name);
+  const letters = element('tr', '', 'letters');
+  letters.setAttribute('aria-hidden', 'true');
+  letters.append(element('td'), ...columns.map((_, index) => element('td', String.fromCharCode(65 + index))));
+  const names = element('tr');
+  names.append(element('td'), ...columns.map((name, index) => {
+    const heading = element('th', name, `c${colorOf(index)}`);
     heading.scope = 'col';
     return heading;
   }));
-  $('table').tHead.replaceChildren(row);
-  $('count').textContent = 'No rows yet';
-  $('download').disabled = true;
-  $('result').hidden = false;
+  $('table').tHead.replaceChildren(letters, names);
+  $('table').hidden = false;
   if (columnsAreOurs) $('columns').value = columns.join(', ');
 }
 
 function addRow({ piece, cells }) {
-  const places = cells.filter((cell) => cell.at).map((cell) => rangeOf(piece, cell.at));
+  const places = cells.flatMap(({ at }, column) => (at ? [{ range: rangeOf(piece, at), color: colorOf(column) }] : []));
   const row = element('tr');
   const index = table.rows.push({ cells, places });
 
@@ -172,8 +187,8 @@ function addRow({ piece, cells }) {
   for (const { value, at } of cells) {
     const cell = element('td');
     if (value && !at) {
-      const unsure = element('span', value, 'unsure');
-      cell.append(unsure, element('span', ' (not on the page)', 'hidden'));
+      cell.className = 'unsure';
+      cell.append(element('span', value), element('span', ' (not on the page)', 'hidden'));
     } else {
       cell.textContent = value;
     }
@@ -181,27 +196,26 @@ function addRow({ piece, cells }) {
   }
   $('table').tBodies[0].append(row);
   $('count').textContent = plural(index, 'row');
-  $('download').disabled = false;
+  $('download').hidden = false;
 
-  for (const range of places) marks.add(range);
-  if (follow && places.length) scrollTo(places[0]);
+  for (const { range, color } of places) found[color].add(range);
+  if (follow && places.length) scrollTo(places[0].range);
 }
 
 function choose(row) {
   const { places } = table.rows[row.sectionRowIndex];
   if (!places.length) return;
-  for (const other of $('table').querySelectorAll('.chosen')) {
-    other.classList.remove('chosen');
+  for (const other of $('table').querySelectorAll('.picked')) {
+    other.classList.remove('picked');
     other.querySelector('button').setAttribute('aria-pressed', 'false');
   }
-  row.classList.add('chosen');
+  row.classList.add('picked');
   row.querySelector('button').setAttribute('aria-pressed', 'true');
-  chosen.clear();
-  for (const range of places) chosen.add(range);
+  wipe(chosen);
+  for (const { range, color } of places) chosen[color].add(range);
   follow = false;
-  if (matchMedia('(max-width: 899px)').matches) $('page').scrollIntoView();
-  $('back').hidden = false;
-  scrollTo(places[0]);
+  show('page');
+  scrollTo(places[0].range);
 }
 
 /* Reading */
@@ -215,11 +229,11 @@ function summary() {
   const unsure = rows.flatMap((row) => row.cells).filter((cell) => cell.value && !cell.at).length;
   const notes = [];
   if (!rows.length && !skipped.length) notes.push("Nothing on the page matched. Try the words that the page itself uses.");
-  if (rows.length) notes.push('Choose a row to see where it stands on the page.');
+  if (rows.length) notes.push('Choose a row to see it on the page.');
   if (unsure) {
     notes.push(unsure === 1
-      ? "One value isn't on the page word for word. It's underlined, so check it."
-      : `${number(unsure)} values aren't on the page word for word. They're underlined, so check them.`);
+      ? "One value isn't on the page word for word, so check it. It has a red corner."
+      : `${number(unsure)} values aren't on the page word for word, so check them. They have a red corner.`);
   }
   if (skipped.length) {
     notes.push(`The model couldn't read ${plural(skipped.length, 'part')} of the page, so some rows may be missing.`);
@@ -242,6 +256,7 @@ function handle(event) {
 
 async function makeTable() {
   clearTable();
+  show('table');
   follow = true;
   const controller = reading = new AbortController();
   const columns = $('columns').value.split(/[,\n]/).map((name) => name.trim()).filter(Boolean);
@@ -269,12 +284,12 @@ async function makeTable() {
     }
     if (!done) throw new Error('The answer stopped early. Try again.');
     say('status', summary());
-    $('result').hidden = !table.rows.length;
+    $('table').hidden = !table.rows.length;
   } catch (error) {
     if (reading !== controller) return; // another page or table has taken over
     if (error.name === 'AbortError') say('status', `Stopped. ${table?.rows.length ? summary() : ''}`);
     else say('status', error.message, true);
-    if (table && !table.rows.length) $('result').hidden = true;
+    if (table && !table.rows.length) $('table').hidden = true;
   } finally {
     if (reading === controller) {
       reading = null;
@@ -330,10 +345,7 @@ for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
   $('text').addEventListener(type, () => { follow = false; }, { passive: true });
 }
 $('download').addEventListener('click', download);
-$('back').addEventListener('click', () => {
-  const row = $('table').querySelector('.chosen');
-  row.scrollIntoView({ block: 'center' });
-  row.querySelector('button').focus({ preventScroll: true });
-});
+$('show-table').addEventListener('click', () => show('table'));
+$('show-page').addEventListener('click', () => show('page'));
 $('check').addEventListener('click', loadModels);
 loadModels();

@@ -4,7 +4,7 @@ Turn a web page into a table. **[Try the demo](https://kuldeepsingh666.github.io
 
 Open a page, describe what you want in plain words, and a model on your own computer picks it out. You can download the table as a CSV file.
 
-Each value is looked up on the page, so you can see where it came from. Choose a row and its values are marked in the page's text. Values that aren't there word for word are underlined, because the model may have got them wrong.
+Each value is looked up on the page, so you can see where it came from. It looks like a spreadsheet, and each column has a color. Its values are marked in that color in the page's text, and choosing a row takes you to them. A red corner marks a value that isn't there word for word, because the model may have got it wrong.
 
 ## Run it
 

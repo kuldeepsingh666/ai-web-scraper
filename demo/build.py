@@ -27,20 +27,18 @@ REPOSITORY = "https://github.com/kuldeepsingh666/ai-web-scraper"
 CHANGES = {
     "<title>AI Web Scraper</title>": "<title>AI Web Scraper demo</title>",
     'src="static/app.js"': 'src="static/demo.js"',
-    "Describe what you want from the page. A model on your own computer picks it out and shows you where it found "
-    "each value.": "See how it works on a sample page. The app itself opens real websites, with a model on your "
-    "own computer.",
-    '<label for="url">Web address</label>': '<label for="url">Sample page</label>',
     '<input id="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" '
     'maxlength="2000" placeholder="https://" required>': '<select id="url"></select>',
-    '<p class="intro"><button id="example" type="button" class="link">Try it on a practice shop</button></p>':
-        f'<p class="intro links"><a href="{REPOSITORY}">Get the app on GitHub</a>'
-        '<a href="https://kuldeepsingh666.github.io/portfolio/">Made by Kuldeep Singh</a></p>',
-    '<textarea id="description" rows="2" maxlength="1000" placeholder="For example: the name, price and delivery '
-    'time" required></textarea>': '<textarea id="description" rows="1" readonly></textarea>\n'
-        "        <p class=\"note\">The request and the answers were prepared for this demo, with one mistake on purpose. "
-        f'<a href="{REPOSITORY}">Get the app</a> to use it on real websites, with your own requests.</p>',
-    '      <div>\n        <label for="columns">': '      <div hidden>\n        <label for="columns">',
+    'Put its address in the bar at the top. <button id="example" type="button" class="link">Try a practice shop'
+    "</button>": "Choose a sample in the bar at the top, then press Open. The app itself opens real websites.",
+    '<p class="gap"></p>': f'<p>Get the app</p>\n      <p><a href="{REPOSITORY}">See it on GitHub</a>. Made by '
+    '<a href="https://kuldeepsingh666.github.io/portfolio/">Kuldeep Singh</a>.</p>\n      <p class="gap"></p>',
+    '<textarea id="description" rows="1" maxlength="1000" placeholder="the name, price and delivery time" '
+    "required></textarea>": '<textarea id="description" rows="1" readonly></textarea>',
+    '<label for="columns">': '<label for="columns" hidden>',
+    '<input id="columns"': '<input id="columns" hidden',
+    '<p id="problem"': '<p>The request and the answers were prepared for this demo, with one mistake on purpose. '
+    f'<a href="{REPOSITORY}">Get the app</a> to use it on real websites, with your own requests.</p>\n  <p id="problem"',
 }
 
 

@@ -45,7 +45,7 @@ def test_both_samples_become_tables(address):
             wait_for(driver, "document.querySelectorAll('#url option').length === 2")
             driver.execute_script("document.getElementById('url').selectedIndex = arguments[0]", index)
             driver.execute_script("document.querySelector('#open button').click()")
-            wait_for(driver, "document.getElementById('page-title').textContent")
+            wait_for(driver, "!document.getElementById('ask').hidden")
             driver.execute_script("document.getElementById('go').click()")
             wait_for(driver, "document.getElementById('status').textContent.includes('Choose a row')")
             assert driver.execute_script("return document.querySelectorAll('#table tbody tr').length") == rows
